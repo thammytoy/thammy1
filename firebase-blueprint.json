@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "transaction": {
+      "title": "Transaction",
+      "description": "An income or expense transaction entry",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The Firebase UID of the owner of this transaction"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "The type of transaction, either income or expense"
+        },
+        "amount": {
+          "type": "number",
+          "description": "The monetary amount of the transaction"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of the transaction (e.g. food, salary, utilities)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional details or notes about the transaction"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the transaction in YYYY-MM-DD format"
+        },
+        "month": {
+          "type": "string",
+          "description": "The month of the transaction in YYYY-MM format"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The exact timestamp when the transaction was created"
+        }
+      },
+      "required": ["userId", "type", "amount", "category", "date", "month", "createdAt"]
+    }
+  },
+  "firestore": {
+    "transactions/{transactionId}": {
+      "schema": "transaction",
+      "description": "Collections of transactions filtered and managed by authenticated users"
+    }
+  }
+}

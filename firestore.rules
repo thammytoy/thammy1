@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Check if the ID string is valid to prevent junk characters
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Is the user authenticated?
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper to validate transaction structure
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'type', 'amount', 'category', 'date', 'month', 'createdAt'])
+        && data.keys().size() <= 8  // Allows optional description
+        && data.userId == request.auth.uid
+        && (data.type == 'income' || data.type == 'expense')
+        && data.amount is number
+        && data.amount >= 0
+        && data.category is string
+        && data.category.size() > 0
+        && data.category.size() <= 100
+        && (!data.keys().hasAny(['description']) || (data.description is string && data.description.size() <= 500))
+        && data.date is string
+        && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.month is string
+        && data.month.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.createdAt is string;
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow create: if isAuthenticated() && isValidId(transactionId) && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated() && isValidId(transactionId) 
+        && resource.data.userId == request.auth.uid 
+        && isValidTransaction(request.resource.data);
+      allow delete: if isAuthenticated() && isValidId(transactionId) && resource.data.userId == request.auth.uid;
+    }
+  }
+}

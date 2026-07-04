@@ -1,0 +1,6 @@
+{
+  "name": "Thammy1 Ledger",
+  "description": "เว็ปบันทึกรายรับรายจ่าย สรุปยอดรวมของผลกำไรรายวันและรวบรวมข้อมูลเป็นเดือนพร้อมระบบล็อกอิน Gmail",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
